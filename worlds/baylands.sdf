@@ -38,12 +38,24 @@
       <pose>205 155 -1 0 0 0</pose>
     </include>
     <include>
+      <uri>model://moving_platform</uri>
+      <name>moving_platform</name>
+      <pose>0 0 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://x500</uri>
+      <name>platform_ekf</name>
+      <pose>0 0 2.2 0 0 0</pose>
+    </include>
+    <joint name="platform_to_ekf_fixed" type="fixed">
+      <parent>moving_platform::platform_link</parent>
+      <child>platform_ekf::base_link</child>
+    </joint>
+    <include>
       <uri>
         https://fuel.gazebosim.org/1.0/OpenRobotics/models/Coast Water
       </uri>
-      <pose>0 0 -2 0 0 0
-        <relative_to>park</relative_to>
-      </pose>
+      <pose relative_to="park">0 0 -2 0 0 0</pose>
     </include>
     <spherical_coordinates>
       <surface_model>EARTH_WGS84</surface_model>
