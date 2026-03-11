@@ -12,5 +12,9 @@
       <parent>base_link</parent>
       <child>cgo3_mount_link</child>
     </joint>
+    <plugin
+      filename="gz-sim-joint-state-publisher-system"
+      name="gz::sim::systems::JointStatePublisher">
+    </plugin>
   </model>
 </sdf>
