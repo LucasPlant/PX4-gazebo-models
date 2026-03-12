@@ -240,7 +240,7 @@
     </link>
 
   <!-- Pitch joint (kept) -->
-    <joint name='cgo3_camera_joint' type='revolute'>
+    <joint name='gimbal_pitch_joint' type='revolute'>
       <child>camera_link</child>
       <parent>cgo3_horizontal_arm_link</parent>
       <pose>-0.0412 0 -0.162 0 0 0</pose>
@@ -272,7 +272,7 @@
     <plugin
       filename="gz-sim-joint-position-controller-system"
       name="gz::sim::systems::JointPositionController">
-      <joint_name>cgo3_camera_joint</joint_name>
+      <joint_name>gimbal_pitch_joint</joint_name>
       <sub_topic>gimbal/pitch_position_cmd</sub_topic>
       <p_gain>0.8</p_gain>
       <i_gain>0.01245</i_gain>
