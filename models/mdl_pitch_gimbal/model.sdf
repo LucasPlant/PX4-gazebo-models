@@ -285,5 +285,11 @@
       <cmd_min>-0.3</cmd_min> -->
     </plugin>
 
+    <plugin
+      filename="gz-sim-joint-state-publisher-system"
+      name="gz::sim::systems::JointStatePublisher">
+      <joint_name>gimbal_pitch_joint</joint_name>
+    </plugin>
+
   </model>
 </sdf>
