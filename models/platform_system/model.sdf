@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  platform_system — composite model: moving platform + AprilTags.
+
+  Contains:
+    - moving_platform: flat 5x5m platform driven by libMovingPlatformController.so.
+        Reads PX4_GZ_PLATFORM_VEL and PX4_GZ_PLATFORM_HEADING_DEG env vars.
+    - apriltag_0_link / apriltag_1_link: AprilTag visual markers welded to the
+        platform surface via fixed joints. Inlined as dynamic links (not static)
+        so they move with the platform.
+
+  The platform_ekf x500 drone is intentionally kept OUTSIDE this model so that
+  PX4's gz_bridge can find its sensor topics at the expected world-level path
+  (/world/<world>/model/platform_ekf/...). The joint welding the drone to the
+  platform is defined at the world level, referencing
+  platform_system::moving_platform::platform_link.
+
+  ── How to insert this into a new world ───────────────────────────────────────
+  Copy these three blocks into your world SDF:
+
+    <!-- 1. The platform + AprilTags compound model -->
+    <include>
+      <uri>model://platform_system</uri>
+      <name>platform_system</name>
+      <pose>0 0 0 0 0 0</pose>
+    </include>
+
+    <!-- 2. EKF drone welded to the platform (top-level so PX4 can find sensors) -->
+    <include>
+      <uri>model://x500</uri>
+      <name>platform_ekf</name>
+      <pose>0 0 2.2 0 0 0</pose>
+    </include>
+    <joint name="platform_to_ekf_fixed" type="fixed">
+      <parent>platform_system::moving_platform::platform_link</parent>
+      <child>platform_ekf::base_link</child>
+    </joint>
+
+  Then launch the second PX4 instance:
+    PX4_GZ_STANDALONE=1 PX4_SYS_AUTOSTART=4023 PX4_GZ_MODEL_NAME=platform_ekf \
+      ./build/px4_sitl_default/bin/px4 -i 2
+  ──────────────────────────────────────────────────────────────────────────────
+
+  AprilTag mesh note:
+    Both tags currently use model://April Tag 0/meshes/AprilTags0.dae.
+    To visually distinguish tag IDs, replace apriltag_1_link's mesh URI with
+    a local AprilTags1.dae asset (same geometry, different texture PNG).
+    The joint/physics are correct regardless of which mesh is shown.
+-->
+<sdf version="1.9">
+  <model name="platform_system">
+
+    <!-- ================================================================
+         Moving platform sub-model (inlined from moving_platform/model.sdf).
+         The platform_link center is at z=2.0 in the platform_system frame
+         (top surface at z≈2.05 m).
+         ================================================================ -->
+    <model name="moving_platform">
+      <link name="platform_link">
+        <visual name="platform_visual">
+          <geometry>
+            <box>
+              <size>5 5 0.1</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.3 0.3 0.3 1</ambient>
+            <diffuse>0.3 0.3 0.3 1</diffuse>
+            <specular>0.1 0.1 0.1 1</specular>
+          </material>
+        </visual>
+        <collision name="platform_collision">
+          <geometry>
+            <box>
+              <size>5 5 0.1</size>
+            </box>
+          </geometry>
+        </collision>
+        <pose>0 0 2 0 0 0</pose>
+        <inertial>
+          <mass>10000</mass>
+          <inertia>
+            <ixx>10000</ixx>
+            <iyy>10000</iyy>
+            <izz>10000</izz>
+          </inertia>
+        </inertial>
+        <sensor name="navsat_sensor" type="navsat">
+          <gz_frame_id>platform_link</gz_frame_id>
+          <always_on>1</always_on>
+          <update_rate>30</update_rate>
+        </sensor>
+      </link>
+      <plugin
+        filename="libMovingPlatformController.so"
+        name="custom::MovingPlatformController">
+        <link_name>platform_link</link_name>
+      </plugin>
+    </model>
+
+    <!-- ================================================================
+         AprilTag 0 — inlined as a non-static link so it moves with the
+         platform. Welded via a fixed joint to moving_platform::platform_link.
+         Position: 1.0 m X, 1.0 m Y, flush on platform top surface.
+         Platform top surface = platform_link center (z=2.0) + half box height (0.05) = z=2.05.
+         The local AprilTag mesh is a flat plane; 0.05 m places it on the surface, not floating.
+         ================================================================ -->
+    <link name="apriltag_0_link">
+      <pose>1.0 1.0 2.05 0 0 0</pose>
+      <inertial>
+        <mass>0.001</mass>
+        <inertia>
+          <ixx>1e-6</ixx><iyy>1e-6</iyy><izz>1e-6</izz>
+        </inertia>
+      </inertial>
+      <visual name="visual">
+        <geometry>
+          <mesh>
+            <!-- base mesh is 2m x 2m; scale 0.5 → 1.0 m tag -->
+            <scale>0.5 0.5 0.5</scale>
+            <uri>model://April Tag 0/meshes/AprilTags0.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+    <joint name="platform_to_tag0_fixed" type="fixed">
+      <parent>moving_platform::platform_link</parent>
+      <child>apriltag_0_link</child>
+    </joint>
+
+    <!-- ================================================================
+         AprilTag 1 — inlined as a non-static link, welded to platform.
+         Position: -1.0 m X, -1.0 m Y, flush on platform top surface (z=2.05).
+         TODO: replace mesh URI with AprilTags1.dae for correct tag ID visual.
+         ================================================================ -->
+    <link name="apriltag_1_link">
+      <pose>-1.0 -1.0 2.05 0 0 0</pose>
+      <inertial>
+        <mass>0.001</mass>
+        <inertia>
+          <ixx>1e-6</ixx><iyy>1e-6</iyy><izz>1e-6</izz>
+        </inertia>
+      </inertial>
+      <visual name="visual">
+        <geometry>
+          <mesh>
+            <!-- base mesh is 2m x 2m; scale 0.5 → 1.0 m tag -->
+            <!-- TODO: replace with AprilTags1.dae for tag ID 1 visual -->
+            <scale>0.5 0.5 0.5</scale>
+            <uri>model://April Tag 0/meshes/AprilTags0.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+    <joint name="platform_to_tag1_fixed" type="fixed">
+      <parent>moving_platform::platform_link</parent>
+      <child>apriltag_1_link</child>
+    </joint>
+
+  </model>
+</sdf>

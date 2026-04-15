@@ -37,52 +37,32 @@
       <name>park</name>
       <pose>205 155 -1 0 0 0</pose>
     </include>
+    <!-- ── platform_system ────────────────────────────────────────────────────
+         Moving platform + AprilTags 0 & 1, driven by MovingPlatformController.
+         See Tools/simulation/gz/models/platform_system/model.sdf for internals.
+         To use in another world, copy these three blocks verbatim. -->
     <include>
-      <uri>model://moving_platform</uri>
-      <name>moving_platform</name>
+      <uri>model://platform_system</uri>
+      <name>platform_system</name>
       <pose>0 0 0 0 0 0</pose>
     </include>
+    <!-- platform_ekf: x500 drone welded to the platform. Must be a top-level
+         model so PX4's gz_bridge can resolve sensor topics at the standard
+         /world/<world>/model/platform_ekf/... path.
+         A second PX4 instance attaches to it:
+           PX4_GZ_STANDALONE=1 PX4_SYS_AUTOSTART=4023 \
+           PX4_GZ_MODEL_NAME=platform_ekf \
+           ./build/px4_sitl_default/bin/px4 -i 2 -->
     <include>
       <uri>model://x500</uri>
       <name>platform_ekf</name>
       <pose>0 0 2.2 0 0 0</pose>
     </include>
     <joint name="platform_to_ekf_fixed" type="fixed">
-      <parent>moving_platform::platform_link</parent>
+      <parent>platform_system::moving_platform::platform_link</parent>
       <child>platform_ekf::base_link</child>
     </joint>
-    <include>
-      <uri>https://fuel.gazebosim.org/1.0/Hcl/models/April Tag 0</uri>
-      <name>apriltag_0</name>
-      <pose relative_to="moving_platform::platform_link">1.0 1.0 0.1 0 0 0</pose>
-    </include>
-    <joint name="platform_to_tag0_fixed" type="fixed">
-      <parent>moving_platform::platform_link</parent>
-      <child>apriltag_0::main</child> <!-- for the Hcl AprilTag models, the base link is called "main" -->
-    </joint>
-    <include>
-      <uri>https://fuel.gazebosim.org/1.0/Hcl/models/April Tag 1</uri>
-      <name>apriltag_1</name>
-      <pose relative_to="moving_platform::platform_link">-1.0 -1.0 0.1 0 0 0</pose>
-    </include>
-    <joint name="platform_to_tag1_fixed" type="fixed">
-      <parent>moving_platform::platform_link</parent>
-      <child>apriltag_1::main</child> <!-- for the Hcl AprilTag models, the base link is called "main" -->
-    </joint>
-    <!-- If we want any more than these two tags, should downlaod the contents
-         from https://app.gazebosim.org/Hcl/fuel/models/April%20Tag%200
-         and make nearly identical ones but wiht the April Tag 2 and higher pngs -->
-    <!-- The other AprilTag models on gazebosim fuel by Nokoru were broken. Commented-out code below -->
-    <!-- <include>
-      <uri>https://fuel.gazebosim.org/1.0/Nokoru/models/April Tag 1</uri>
-      <name>apriltag_1</name>
-      <pose relative_to="moving_platform::platform_link">-1.0 -1.0 0.1 0 0 0</pose>
-    </include>
-    <joint name="platform_to_tag1_fixed" type="fixed">
-      <parent>moving_platform::platform_link</parent>
-      <child>apriltag_1::link</child>
-    </joint> -->
-     <!-- for the Nokoru AprilTag models, the base link is called "link" -->
+    <!-- ──────────────────────────────────────────────────────────────────── -->
     <include>
       <uri>
         https://fuel.gazebosim.org/1.0/OpenRobotics/models/Coast Water
