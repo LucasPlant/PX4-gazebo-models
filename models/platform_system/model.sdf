@@ -41,11 +41,10 @@
       ./build/px4_sitl_default/bin/px4 -i 2
   ──────────────────────────────────────────────────────────────────────────────
 
-  AprilTag mesh note:
-    Both tags currently use model://April Tag 0/meshes/AprilTags0.dae.
-    To visually distinguish tag IDs, replace apriltag_1_link's mesh URI with
-    a local AprilTags1.dae asset (same geometry, different texture PNG).
-    The joint/physics are correct regardless of which mesh is shown.
+  AprilTag meshes:
+    apriltag_0_link → model://April Tag 0/meshes/AprilTags0.dae (tag36h11-0, ID 0)
+    apriltag_1_link → model://April Tag 1/meshes/AprilTags1.dae (tag36h11-1, ID 1)
+    Add more tags by copying the link+joint pattern and referencing model://April Tag N.
 -->
 <sdf version="1.9">
   <model name="platform_system">
@@ -53,7 +52,7 @@
     <!-- ================================================================
          Moving platform sub-model (inlined from moving_platform/model.sdf).
          The platform_link center is at z=2.0 in the platform_system frame
-         (top surface at z≈2.05 m).
+         (top surface at z≈2.06 m).
          ================================================================ -->
     <model name="moving_platform">
       <link name="platform_link">
@@ -102,11 +101,11 @@
          AprilTag 0 — inlined as a non-static link so it moves with the
          platform. Welded via a fixed joint to moving_platform::platform_link.
          Position: 1.0 m X, 1.0 m Y, flush on platform top surface.
-         Platform top surface = platform_link center (z=2.0) + half box height (0.05) = z=2.05.
+         Platform top surface = platform_link center (z=2.0) + half box height (0.05) = z=2.06.
          The local AprilTag mesh is a flat plane; 0.05 m places it on the surface, not floating.
          ================================================================ -->
     <link name="apriltag_0_link">
-      <pose>1.0 1.0 2.05 0 0 0</pose>
+      <pose>1.0 1.0 2.06 0 0 0</pose>
       <inertial>
         <mass>0.001</mass>
         <inertia>
@@ -130,11 +129,10 @@
 
     <!-- ================================================================
          AprilTag 1 — inlined as a non-static link, welded to platform.
-         Position: -1.0 m X, -1.0 m Y, flush on platform top surface (z=2.05).
-         TODO: replace mesh URI with AprilTags1.dae for correct tag ID visual.
+         Position: -1.0 m X, -1.0 m Y, flush on platform top surface (z=2.06).
          ================================================================ -->
     <link name="apriltag_1_link">
-      <pose>-1.0 -1.0 2.05 0 0 0</pose>
+      <pose>-1.0 -1.0 2.06 0 0 0</pose>
       <inertial>
         <mass>0.001</mass>
         <inertia>
@@ -145,9 +143,8 @@
         <geometry>
           <mesh>
             <!-- base mesh is 2m x 2m; scale 0.5 → 1.0 m tag -->
-            <!-- TODO: replace with AprilTags1.dae for tag ID 1 visual -->
             <scale>0.5 0.5 0.5</scale>
-            <uri>model://April Tag 0/meshes/AprilTags0.dae</uri>
+            <uri>model://April Tag 1/meshes/AprilTags1.dae</uri>
           </mesh>
         </geometry>
       </visual>
