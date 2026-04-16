@@ -56,7 +56,7 @@
     <include>
       <uri>model://x500</uri>
       <name>platform_ekf</name>
-      <pose>0 0 2.2 0 0 0</pose>
+      <pose>2.0 2.0 2.2 0 0 0</pose>
     </include>
     <joint name="platform_to_ekf_fixed" type="fixed">
       <parent>platform_system::moving_platform::platform_link</parent>
